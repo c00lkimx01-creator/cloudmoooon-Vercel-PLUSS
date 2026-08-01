@@ -1,0 +1,99 @@
+/*!
+ * cm-ui-mode.css — mobileUI / PCUI の切り替え
+ *
+ * <html class="cm-ui-mobile"> … タッチ前提のUI（仮想パッド・タッチキーボード・大きめボタン）
+ * <html class="cm-ui-pc">     … マウス/キーボード前提のUI（仮想パッド非表示・カーソル表示）
+ *
+ * cm-config.js が起動時にクラスを付与し、設定パネルからプレイ中でも即切り替えできる。
+ */
+
+/* ========== 共通 ========== */
+html[data-cm-ui] body {
+  overscroll-behavior: none;
+}
+
+/* ========== mobileUI ========== */
+html.cm-ui-mobile #keyboard-wrapper,
+html.cm-ui-mobile .gamepad-wrapper,
+html.cm-ui-mobile .virtual-pad,
+html.cm-ui-mobile #virtual-keyboard,
+html.cm-ui-mobile .touch-layer {
+  display: block !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+/* タップ領域を拡大（誤操作防止・反応向上） */
+html.cm-ui-mobile .menu-ball,
+html.cm-ui-mobile .ball,
+html.cm-ui-mobile .menu-item,
+html.cm-ui-mobile .setting-item {
+  min-width: 44px !important;
+  min-height: 44px !important;
+}
+
+html.cm-ui-mobile .pc-only,
+html.cm-ui-mobile .mouse-only,
+html.cm-ui-mobile #mouse-lock-tip {
+  display: none !important;
+}
+
+/* 遅延の元になるハイライト/選択を無効化 */
+html.cm-ui-mobile * {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+html.cm-ui-mobile #remote-video,
+html.cm-ui-mobile #canvasCoc {
+  touch-action: none !important;
+}
+
+/* ========== PCUI ========== */
+html.cm-ui-pc #keyboard-wrapper,
+html.cm-ui-pc .gamepad-wrapper,
+html.cm-ui-pc .virtual-pad,
+html.cm-ui-pc #virtual-keyboard,
+html.cm-ui-pc .rocker,
+html.cm-ui-pc .d-eye,
+html.cm-ui-pc .touch-layer {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+html.cm-ui-pc .mobile-only,
+html.cm-ui-pc .touch-only {
+  display: none !important;
+}
+
+html.cm-ui-pc .pc-only,
+html.cm-ui-pc .mouse-only {
+  display: block !important;
+}
+
+/* PC ではメニューを角に寄せてゲーム表示を最大化 */
+html.cm-ui-pc .menu-ball,
+html.cm-ui-pc .ball {
+  left: auto !important;
+  right: 8px !important;
+  bottom: 8px !important;
+  top: auto !important;
+  opacity: 0.35;
+  transition: opacity 0.2s;
+}
+html.cm-ui-pc .menu-ball:hover,
+html.cm-ui-pc .ball:hover {
+  opacity: 1;
+}
+
+html.cm-ui-pc #remote-video {
+  cursor: default;
+}
+
+/* ゲーム一覧側：PC は列を増やし、モバイルは指で押しやすいサイズに */
+html.cm-ui-pc {
+  --cm-tile: 132px;
+}
+html.cm-ui-mobile {
+  --cm-tile: 100px;
+}

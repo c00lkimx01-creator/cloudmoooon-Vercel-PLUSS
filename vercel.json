@@ -2,6 +2,11 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "trailingSlash": false,
+  "rewrites": [
+    { "source": "/cmapi/:path*", "destination": "https://api.cloudmoonapp.com/:path*" },
+    { "source": "/cmweb/:path*", "destination": "https://web.cloudmoonapp.com/:path*" },
+    { "source": "/cmroot/:path*", "destination": "https://cloudmoonapp.com/:path*" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
@@ -17,6 +22,10 @@
     },
     {
       "source": "/(.*)\\.html",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+    },
+    {
+      "source": "/(cm-config|cm-proxy|cm-settings|hd60|fit)\\.js",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
     }
   ]

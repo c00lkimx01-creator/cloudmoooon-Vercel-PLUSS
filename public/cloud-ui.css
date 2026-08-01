@@ -177,3 +177,44 @@
 .game-item {
   align-items: center;
 }
+
+/* ---------- v4: 画像どおりの一覧レイアウトに寄せる ---------- */
+body,
+.page,
+#app {
+  background: var(--cm-bg) !important;
+  color: #e8edf2;
+}
+
+/* セクション見出し（"人気ゲーム" などの小見出し） */
+.section-title,
+.category-title,
+h2.title,
+.cm-section-title {
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #cfd8e0 !important;
+  margin: 22px 0 12px !important;
+  letter-spacing: 0.02em;
+}
+
+/* 一覧は行間を詰めて画像と同じ密度に */
+#game-grid,
+#recent-games-grid,
+.cm-grid {
+  gap: 16px 12px !important;
+}
+
+/* すべてのタイルの「PLAY」ピルを同じ幅・同じ位置に */
+.game-card-item .card-overlay p {
+  min-width: 42px;
+  text-align: center;
+}
+
+/* フッターとサイドバーの背景を一段暗く */
+footer,
+.sidebar,
+.side-nav {
+  background: var(--cm-bg-deep) !important;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+}
