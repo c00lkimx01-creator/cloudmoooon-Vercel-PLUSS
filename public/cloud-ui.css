@@ -1,0 +1,179 @@
+/*!
+ * cloud-ui.css — CloudMoon Web UI 刷新
+ * ゲーム一覧のカードを「正方形アイコン + タイトル + 紫のピル」に統一し、
+ * 元アイコンの解像度がバラバラでも同一サイズで整列させる。
+ */
+
+:root {
+  --cm-bg: #1e2831;
+  --cm-bg-deep: #151d23;
+  --cm-primary: #8b5cf6;
+  --cm-card: rgba(255, 255, 255, 0.03);
+  --cm-tile: 104px;
+}
+
+/* ---------- グリッド：画面幅に応じて列数可変（アイコンは常に同寸） ---------- */
+#game-grid,
+#recent-games-grid,
+.cm-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(var(--cm-tile), 1fr)) !important;
+  gap: 18px 14px !important;
+  align-items: start;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --cm-tile: 118px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --cm-tile: 132px;
+  }
+}
+
+/* ---------- カード：正方形アイコン + 下にテキスト ---------- */
+.game-card-item {
+  aspect-ratio: auto !important;
+  contain-intrinsic-size: auto none !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+
+.game-card-item:hover {
+  transform: none !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+
+/* アイコン本体（元画像のサイズ差を cover で吸収） */
+.game-card-item .card-banner {
+  position: static !important;
+  inset: auto !important;
+  width: 100% !important;
+  aspect-ratio: 1 / 1 !important;
+  height: auto !important;
+  object-fit: cover !important;
+  border-radius: 22px !important;
+  background: #0f172a;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.6);
+  transition:
+    transform 0.28s cubic-bezier(0.34, 1.4, 0.64, 1),
+    box-shadow 0.28s ease,
+    border-color 0.28s ease;
+  transform: none !important;
+}
+
+.game-card-item:hover .card-banner {
+  transform: translateY(-4px) scale(1.05) !important;
+  border-color: rgba(139, 92, 246, 0.65);
+  box-shadow:
+    0 16px 28px -10px rgba(0, 0, 0, 0.7),
+    0 0 24px rgba(139, 92, 246, 0.28);
+}
+
+/* タイトル + ピル */
+.game-card-item .card-overlay {
+  position: static !important;
+  inset: auto !important;
+  background: none !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.game-card-item .card-overlay h3 {
+  width: 100%;
+  text-align: center;
+  font-size: 11px !important;
+  line-height: 1.25 !important;
+  font-weight: 700 !important;
+  color: #e7ecf3 !important;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: normal !important;
+  text-overflow: clip !important;
+  min-height: 2.6em;
+}
+
+.game-card-item .card-overlay p {
+  font-size: 9px !important;
+  letter-spacing: 0.08em !important;
+  font-weight: 800 !important;
+  color: #cdbdff !important;
+  background: rgba(139, 92, 246, 0.22);
+  border: 1px solid rgba(139, 92, 246, 0.45);
+  border-radius: 999px;
+  padding: 3px 10px;
+  white-space: nowrap;
+}
+
+/* カード内バッジ（HD など）はアイコン右上に重ねる */
+.game-card-item {
+  position: relative;
+}
+
+.game-card-item .card-badge {
+  top: 8px !important;
+  right: 8px !important;
+  font-size: 9px !important;
+  padding: 3px 8px !important;
+  border-radius: 999px !important;
+}
+
+.first-game-glow {
+  animation: none !important;
+}
+
+.first-game-glow .card-banner {
+  animation: cm-border-glow 3s infinite ease-in-out;
+}
+
+@keyframes cm-border-glow {
+  0%,
+  100% {
+    border-color: rgba(139, 92, 246, 0.25);
+    box-shadow: 0 0 12px rgba(139, 92, 246, 0.15);
+  }
+  50% {
+    border-color: rgba(139, 92, 246, 0.85);
+    box-shadow: 0 0 26px rgba(139, 92, 246, 0.45);
+  }
+}
+
+/* 読み込み中のスケルトンもアイコンと同寸 */
+.skeleton {
+  border-radius: 22px !important;
+  aspect-ratio: 1 / 1 !important;
+}
+
+/* ---------- サイドバー内リスト（main.html）のサムネイルも統一 ---------- */
+.game-item img {
+  min-width: 56px !important;
+  width: 56px !important;
+  height: 56px !important;
+  object-fit: cover !important;
+  border-radius: 14px !important;
+  background: #0f172a;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.game-item {
+  align-items: center;
+}

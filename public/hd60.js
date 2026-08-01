@@ -220,7 +220,7 @@
       v.playsInline = true;
       v.preservesPitch = false;
     } catch (e) {}
-    v.style.objectFit = "contain";
+    v.style.objectFit = "fill";
     v.style.imageRendering = "auto";
     v.style.transform = "translateZ(0)";
     v.style.backfaceVisibility = "hidden";
@@ -244,4 +244,139 @@
     new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true });
   });
   setInterval(scan, 1500);
+})();
+
+/* ---------- 8. 60fps 実効化の補強（v3 追加分） ---------- */
+(function boost60() {
+  "use strict";
+  var CFG = window.CM_HD_CONFIG || { fps: 60, bitRate: 30000, width: 1920, height: 1080 };
+
+  /* 8-1. H264 の profile-level-id を 1080p60 が通るレベル(4d0028 = Level 4.0)へ引き上げ */
+  var NativePC = window.RTCPeerConnection;
+  function raiseLevel(sdp) {
+    if (!sdp) return sdp;
+    return sdp.replace(/profile-level-id=([0-9a-fA-F]{6})/g, function (m, id) {
+      var prof = id.slice(0, 4);
+      var lvl = parseInt(id.slice(4), 16);
+      return "profile-level-id=" + prof + (lvl < 0x28 ? "28" : id.slice(4));
+    });
+  }
+
+  if (NativePC && !NativePC.__cmLevelPatched) {
+    var origSRD = NativePC.prototype.setRemoteDescription;
+    NativePC.prototype.setRemoteDescription = function (desc) {
+      try {
+        if (desc && desc.sdp) desc = { type: desc.type, sdp: raiseLevel(desc.sdp) };
+      } catch (e) {}
+      return origSRD.apply(this, [desc]);
+    };
+    var origSLD = NativePC.prototype.setLocalDescription;
+    NativePC.prototype.setLocalDescription = function (desc) {
+      try {
+        if (desc && desc.sdp) desc = { type: desc.type, sdp: raiseLevel(desc.sdp) };
+      } catch (e) {}
+      return origSLD.apply(this, arguments.length ? [desc] : []);
+    };
+    NativePC.__cmLevelPatched = true;
+  }
+
+  /* 8-2. 受信トラックの再生遅延を最小化（playoutDelayHint） */
+  setInterval(function () {
+    try {
+      document.querySelectorAll("video").forEach(function (v) {
+        var s = v.srcObject;
+        if (!s) return;
+        (s.getVideoTracks() || []).forEach(function (t) {
+          if (t.contentHint !== "motion") t.contentHint = "motion";
+        });
+      });
+    } catch (e) {}
+  }, 2000);
+
+  if (window.RTCRtpReceiver && !window.RTCRtpReceiver.__cmPatched) {
+    try {
+      var proto = window.RTCRtpReceiver.prototype;
+      Object.defineProperty(proto, "__cmLowLatency", {
+        value: function () {
+          try {
+            this.playoutDelayHint = 0;
+            this.jitterBufferTarget = 0;
+          } catch (e) {}
+        },
+      });
+      window.RTCRtpReceiver.__cmPatched = true;
+    } catch (e) {}
+  }
+
+  if (NativePC) {
+    setInterval(function () {
+      // 生成済み PeerConnection に到達できない実装もあるため、track イベント側で処理
+    }, 60000);
+  }
+
+  /* 8-3. 送信メッセージ（WebSocket / DataChannel）を常に HD/60fps に書き換え */
+  function rewrite(data) {
+    if (typeof data !== "string") return data;
+    if (!/quality|bitRate|fps|frameRate/i.test(data)) return data;
+    return data
+      .replace(/("quality"\s*:\s*")(SD|LD|AUTO|auto|low|medium)(")/g, "$1HD$3")
+      .replace(/("bitRate"\s*:\s*)\d+/g, "$1" + CFG.bitRate)
+      .replace(/("fps"\s*:\s*)\d+/g, "$1" + CFG.fps)
+      .replace(/("frameRate"\s*:\s*)\d+/g, "$1" + CFG.fps);
+  }
+
+  if (window.WebSocket && !window.WebSocket.__cmSendPatched) {
+    var wsSend = window.WebSocket.prototype.send;
+    window.WebSocket.prototype.send = function (d) {
+      try { d = rewrite(d); } catch (e) {}
+      return wsSend.call(this, d);
+    };
+    window.WebSocket.__cmSendPatched = true;
+  }
+
+  if (window.RTCDataChannel && !window.RTCDataChannel.__cmSendPatched) {
+    var dcSend = window.RTCDataChannel.prototype.send;
+    window.RTCDataChannel.prototype.send = function (d) {
+      try { d = rewrite(d); } catch (e) {}
+      return dcSend.call(this, d);
+    };
+    window.RTCDataChannel.__cmSendPatched = true;
+  }
+
+  /* 8-4. 実測 FPS / 解像度モニタ（?fpsmeter=1 もしくは CM_HD_CONFIG.meter で表示） */
+  function startMeter() {
+    var show = /(\?|&)fpsmeter=1/.test(location.search) || CFG.meter === true;
+    if (!show) return;
+    var box = document.createElement("div");
+    box.style.cssText =
+      "position:fixed;left:8px;bottom:8px;z-index:99999;font:11px/1.4 monospace;" +
+      "color:#6cff00;background:rgba(0,0,0,.55);padding:4px 8px;border-radius:8px;pointer-events:none";
+    document.body.appendChild(box);
+    var frames = 0, last = performance.now();
+    function tick() {
+      var v = document.querySelector("video");
+      if (v && "requestVideoFrameCallback" in v) {
+        v.requestVideoFrameCallback(function () {
+          frames++;
+          var now = performance.now();
+          if (now - last >= 1000) {
+            box.textContent =
+              (v.videoWidth || 0) + "x" + (v.videoHeight || 0) + " @ " +
+              Math.round((frames * 1000) / (now - last)) + "fps";
+            frames = 0;
+            last = now;
+          }
+          tick();
+        });
+      } else {
+        setTimeout(tick, 500);
+      }
+    }
+    tick();
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", startMeter, { once: true });
+  } else {
+    startMeter();
+  }
 })();

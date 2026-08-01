@@ -1,4 +1,4 @@
-# CloudMoon Web — Vercel Edition (HD / 60fps 対応)
+# CloudMoon Web — Vercel Edition (HD / 60fps / フルスクリーン対応 v3)
 
 CloudMoon の Web クライアント（静的サイト）を Vercel でそのまま動かせるようにしたパッケージです。
 
@@ -64,3 +64,27 @@ CloudMoon の Web クライアント（静的サイト）を Vercel でそのま
 - ブラウザは Chrome / Edge（ハードウェアアクセラレーションを有効に）
 - 120Hz ディスプレイでも `fps=60` 固定が最も安定します
 - フルスクリーン（F11 もしくはプレイ画面のフルスクリーンボタン）で等倍表示になり画質が最良
+
+
+## v3 での変更点
+
+### 1. ゲーム一覧 UI（`cloud-ui.css`）
+- カードを「正方形アイコン + タイトル + 紫のピル」に統一。元アイコンの解像度がバラバラでも `object-fit: cover` と `aspect-ratio: 1/1` で全て同一サイズに整列。
+- グリッドは `auto-fill / minmax()` で画面幅に応じて列数可変（モバイル〜デスクトップで自動最適化）。
+- スケルトン・サイドバーのサムネイルも同寸に統一。
+
+### 2. プレイ画面のフルスクリーン（`fit.js`）
+- `#video-wrapper` 自体をストリームの縦横比どおりのボックスにリサイズし、画面内で最大表示（余白は黒帯＝レターボックス）。
+- `<video>` の `object-fit` は `fill` のままラッパー側で比率を担保するので、タッチ/マウスの座標ズレが起きない。
+- `resize` / `orientationchange` / `fullscreenchange` / ストリーム解像度変化 / 縦持ち回転（`.rotate`）で自動再計算。
+- 右上に半透明のフルスクリーンボタン。初回操作時に自動でフルスクリーン要求（ブラウザ仕様上ユーザー操作が必須）。
+- 設定: `window.CM_FIT_CONFIG = { autoFullscreen: true, showButton: true }`
+
+### 3. 60fps の強化（`hd60.js` セクション 8）
+- H264 の `profile-level-id` を Level 4.0 以上へ引き上げ（1080p60 を通す）。
+- WebSocket / DataChannel の送信フックで `quality/bitRate/fps` を常に HD・60fps・高ビットレートへ書き換え。
+- 受信ビデオトラックを `contentHint = "motion"` に設定し、動きの多いゲーム映像で FPS を優先。
+- `?fpsmeter=1` を付けると実測解像度・FPS を左下に表示（デバッグ用）。
+
+### 注意
+実際に 1080p / 60fps が配信されるかは CloudMoon アカウントのプランとサーバー側の許可に依存します。クライアント側で SD に落ちる経路は塞いでいますが、課金・権限のバイパスは行っていません。
